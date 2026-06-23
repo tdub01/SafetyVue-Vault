@@ -16,3 +16,5 @@ oauth_config:
     bot:
       - commands
       - chat:write
+      - users:read
+      - users:read.email

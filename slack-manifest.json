@@ -23,7 +23,9 @@
     "scopes": {
       "bot": [
         "commands",
-        "chat:write"
+        "chat:write",
+        "users:read",
+        "users:read.email"
       ]
     }
   }

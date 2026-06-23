@@ -104,7 +104,7 @@ router.get('/install', (req, res) => {
     return;
   }
 
-  const scopes = 'commands,chat:write';
+  const scopes = 'commands,chat:write,users:read,users:read.email';
   const slackAuthUrl = `https://slack.com/oauth/v2/authorize?client_id=${clientId}&scope=${scopes}${
     redirectUri ? `&redirect_uri=${encodeURIComponent(redirectUri)}` : ''
   }`;
