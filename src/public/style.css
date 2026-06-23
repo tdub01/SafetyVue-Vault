@@ -277,14 +277,14 @@ h2 {
 }
 
 .btn-accent {
-  background: #10b981;
+  background: var(--primary-color);
   color: #0e1118;
-  border-color: #10b981;
+  border-color: var(--primary-color);
 }
 
 .btn-accent:hover {
-  background: #059669;
-  border-color: #059669;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 /* Loading Spinner */
