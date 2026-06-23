@@ -17,7 +17,7 @@ app.use(express.urlencoded({ extended: true, verify: rawBodySaver }));
 
 // Serve static assets from src/public
 const publicPath = path.join(process.cwd(), 'src', 'public');
-app.use(express.static(publicPath));
+app.use(express.static(publicPath, { index: false }));
 
 // API Routes
 app.use('/v1/slack', slackRouter);
@@ -36,99 +36,457 @@ app.get('/', (req, res) => {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>SafetyVue Vault</title>
+      <title>SafetyVue Vault - Secure Ephemeral Link Vault for Slack</title>
       <meta name="slack-app-id" content="A0BCNQRFQ1G">
       <link rel="icon" type="image/x-icon" href="/favicon.ico">
       <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
       <style>
+        :root {
+          --bg-primary: #0e1118;
+          --bg-card: #121520;
+          --border-color: rgba(255, 255, 255, 0.08);
+          --primary-color: #c0fa1e;
+          --primary-hover: #a8e010;
+          --text-primary: #f4f4f5;
+          --text-secondary: #a1a1aa;
+          --font-sans: 'Outfit', sans-serif;
+          --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
         body {
-          font-family: 'Outfit', sans-serif;
-          background-color: #0e1118;
-          color: #f4f4f5;
-          margin: 0;
+          font-family: var(--font-sans);
+          background-color: var(--bg-primary);
+          color: var(--text-primary);
+          line-height: 1.5;
+        }
+
+        .container {
+          max-width: 1000px;
+          margin: 0 auto;
+          padding: 40px 24px;
+        }
+
+        /* Header logo */
+        .header {
           display: flex;
+          justify-content: flex-start;
           align-items: center;
-          justify-content: center;
-          min-height: 100vh;
-          text-align: center;
+          margin-bottom: 80px;
         }
-        .card {
-          background: #121520;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 4px;
-          padding: 48px;
-          max-width: 500px;
-          width: 90%;
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-        }
-        .logo-container {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          margin-bottom: 24px;
-        }
-        .logo-icon {
-          width: 48px;
-          height: 48px;
-          filter: drop-shadow(0 2px 8px rgba(192, 250, 30, 0.15));
-        }
-        h1 {
-          font-size: 28px;
-          margin: 0;
+
+        .brand-title {
+          font-size: 20px;
           font-weight: 700;
           letter-spacing: -0.02em;
           color: #ffffff;
+          display: flex;
+          align-items: center;
+          gap: 10px;
         }
-        h1 .accent-text {
+
+        .brand-title .accent-text {
           font-weight: 400;
-          color: #a1a1aa;
+          color: var(--text-secondary);
         }
-        p {
-          font-size: 15px;
+
+        .brand-logo {
+          width: 32px;
+          height: 32px;
+          filter: drop-shadow(0 2px 8px rgba(192, 250, 30, 0.15));
+        }
+
+        /* Hero */
+        .hero {
+          text-align: center;
+          margin-bottom: 90px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .hero h2 {
+          font-size: 42px;
+          font-weight: 700;
+          letter-spacing: -0.03em;
+          color: #ffffff;
+          max-width: 750px;
+          line-height: 1.2;
+          margin-bottom: 24px;
+        }
+
+        .hero p {
+          font-size: 16px;
           line-height: 1.6;
-          color: #a1a1aa;
-          margin: 24px 0 32px 0;
+          color: var(--text-secondary);
+          max-width: 620px;
+          margin-bottom: 40px;
         }
+
+        /* Buttons */
         .btn {
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 10px;
-          background: #c0fa1e;
+          background: var(--primary-color);
           color: #0e1118;
-          text-decoration: none;
-          padding: 14px 28px;
+          font-weight: 700;
+          padding: 16px 32px;
           border-radius: 4px;
-          font-weight: 600;
+          border: 1px solid var(--primary-color);
+          text-decoration: none;
           font-size: 15px;
-          border: 1px solid #c0fa1e;
           transition: background-color 0.15s ease, border-color 0.15s ease;
+          cursor: pointer;
         }
+
         .btn:hover {
-          background: #a8e010;
-          border-color: #a8e010;
+          background: var(--primary-hover);
+          border-color: var(--primary-hover);
         }
+
         .btn svg {
           fill: currentColor;
           width: 18px;
           height: 18px;
         }
+
+        /* Slack Mockup Visual */
+        .slack-mockup {
+          width: 100%;
+          max-width: 580px;
+          background: var(--bg-card);
+          border: 1px solid var(--border-color);
+          border-radius: 4px;
+          padding: 20px 24px;
+          text-align: left;
+          margin-top: 50px;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .slack-input {
+          font-family: var(--font-mono);
+          font-size: 13px;
+          color: #e4e4e7;
+          margin-bottom: 14px;
+          border-left: 3px solid #52525b;
+          padding-left: 12px;
+        }
+
+        .slack-bot-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 8px;
+        }
+
+        .slack-bot-avatar {
+          width: 20px;
+          height: 20px;
+          border-radius: 3px;
+        }
+
+        .slack-bot-name {
+          font-weight: 700;
+          font-size: 14px;
+          color: #ffffff;
+        }
+
+        .slack-bot-badge {
+          font-size: 9px;
+          font-weight: 700;
+          text-transform: uppercase;
+          background: #3b82f6;
+          color: #ffffff;
+          padding: 1px 4px;
+          border-radius: 2px;
+        }
+
+        .slack-message-box {
+          border-left: 4px solid var(--primary-color);
+          padding-left: 14px;
+          margin-top: 10px;
+        }
+
+        .slack-msg-title {
+          font-weight: 700;
+          font-size: 14px;
+          color: #ffffff;
+          margin-bottom: 6px;
+        }
+
+        .slack-msg-body {
+          font-size: 13px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+          margin-bottom: 8px;
+        }
+
+        .slack-msg-link {
+          font-family: var(--font-mono);
+          font-size: 13px;
+          color: var(--primary-color);
+          text-decoration: none;
+          display: inline-block;
+          background: rgba(192, 250, 30, 0.05);
+          padding: 4px 8px;
+          border-radius: 3px;
+          border: 1px dashed rgba(192, 250, 30, 0.2);
+        }
+
+        /* Headings */
+        .section-title {
+          text-align: center;
+          font-size: 20px;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          margin-bottom: 40px;
+          color: #ffffff;
+          text-transform: uppercase;
+          font-family: var(--font-mono);
+        }
+
+        /* How it works */
+        .steps-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 24px;
+          margin-bottom: 90px;
+        }
+
+        @media (min-width: 768px) {
+          .steps-grid {
+            grid-template-columns: repeat(3, 1fr);
+          }
+        }
+
+        .step-card {
+          background: var(--bg-card);
+          border: 1px solid var(--border-color);
+          border-radius: 4px;
+          padding: 28px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left;
+        }
+
+        .step-num {
+          font-family: var(--font-mono);
+          font-size: 11px;
+          color: var(--primary-color);
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          margin-bottom: 16px;
+          border: 1px solid rgba(192, 250, 30, 0.2);
+          padding: 3px 8px;
+          border-radius: 3px;
+          background: rgba(192, 250, 30, 0.05);
+        }
+
+        .step-card h3 {
+          font-size: 16px;
+          font-weight: 700;
+          color: #ffffff;
+          margin-bottom: 12px;
+        }
+
+        .step-card p {
+          font-size: 13.5px;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          margin: 0;
+        }
+
+        /* Value Matrix */
+        .matrix-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 24px;
+          margin-bottom: 90px;
+        }
+
+        @media (min-width: 600px) {
+          .matrix-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        .matrix-card {
+          border: 1px solid var(--border-color);
+          background: rgba(255, 255, 255, 0.01);
+          border-radius: 4px;
+          padding: 28px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left;
+        }
+
+        .matrix-icon {
+          font-size: 18px;
+          margin-bottom: 14px;
+        }
+
+        .matrix-card h3 {
+          font-size: 15px;
+          font-weight: 700;
+          color: #ffffff;
+          margin-bottom: 10px;
+          font-family: var(--font-mono);
+        }
+
+        .matrix-card p {
+          font-size: 13.5px;
+          line-height: 1.55;
+          color: var(--text-secondary);
+          margin: 0;
+        }
+
+        /* Footer CTA */
+        .footer-cta {
+          text-align: center;
+          border-top: 1px solid var(--border-color);
+          padding-top: 80px;
+          margin-top: 40px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 24px;
+        }
+
+        .footer-cta p {
+          font-size: 15px;
+          color: var(--text-primary);
+          font-family: var(--font-mono);
+          margin: 0;
+        }
+
+        .copyright {
+          font-size: 12px;
+          color: #4b5563;
+          margin-top: 40px;
+          text-align: center;
+        }
+
+        .copyright a {
+          color: var(--text-secondary);
+          text-decoration: none;
+        }
+
+        .copyright a:hover {
+          text-decoration: underline;
+        }
       </style>
     </head>
     <body>
-      <div class="card">
-        <div class="logo-container">
-          <img src="/Safetyvue_Slack.png" class="logo-icon" alt="SafetyVue Logo" />
-          <h1>SafetyVue <span class="accent-text">Vault</span></h1>
-        </div>
-        <p>A secure, zero-knowledge ephemeral password and secret sharing tool integrated with Slack.</p>
-        <a href="/v1/slack/install" class="btn">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523 2.528 2.528 0 0 1-2.522-2.523 2.528 2.528 0 0 1 2.522-2.52h2.52v2.52zm1.261 0a2.528 2.528 0 0 1 2.52-2.52h5.043a2.528 2.528 0 0 1 2.522 2.52v5.042a2.528 2.528 0 0 1-2.522 2.52H8.823a2.528 2.528 0 0 1-2.52-2.52v-5.042zM8.823 5.043a2.528 2.528 0 0 1 2.52-2.522 2.528 2.528 0 0 1 2.522 2.522v2.52h-2.522a2.528 2.528 0 0 1-2.52-2.52zm0 1.261a2.528 2.528 0 0 1 2.52 2.52v5.043a2.528 2.528 0 0 1-2.522 2.522H3.78a2.528 2.528 0 0 1-2.52-2.522V8.824a2.528 2.528 0 0 1 2.52-2.52h5.043zm10.135 3.761a2.528 2.528 0 0 1 2.522-2.52 2.528 2.528 0 0 1 2.52 2.52v2.52h-2.52a2.528 2.528 0 0 1-2.522-2.52zm-1.262 0a2.528 2.528 0 0 1-2.52 2.52h-5.043a2.528 2.528 0 0 1-2.522-2.52V3.76a2.528 2.528 0 0 1 2.522-2.52h5.043a2.528 2.528 0 0 1 2.52 2.52v5.043zm-3.76 10.136a2.528 2.528 0 0 1-2.522 2.522 2.528 2.528 0 0 1-2.52-2.522v-2.52h2.52a2.528 2.528 0 0 1 2.522 2.52zm0-1.262a2.528 2.528 0 0 1-2.522-2.52v-5.043a2.528 2.528 0 0 1 2.52-2.522h5.043a2.528 2.528 0 0 1 2.52 2.522v5.043a2.528 2.528 0 0 1-2.52 2.52H15.19z"/>
-          </svg>
-          Add to Slack
-        </a>
+      <div class="container">
+        <!-- Header -->
+        <header class="header">
+          <div class="brand-title">
+            <img src="/Safetyvue_Slack.png" class="brand-logo" alt="SafetyVue Logo" />
+            SafetyVue <span class="accent-text">Vault</span>
+          </div>
+        </header>
+
+        <!-- 1. Hero Section -->
+        <section class="hero">
+          <h2>Secure, Self-Destructing Data Sharing Built for Slack.</h2>
+          <p>Stop leaving production passwords, API keys, and server credentials sitting permanently in your channel histories. Transmit temporary data safely with zero digital footprint.</p>
+          
+          <a href="/v1/slack/install" class="btn">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523 2.528 2.528 0 0 1-2.522-2.523 2.528 2.528 0 0 1 2.522-2.52h2.52v2.52zm1.261 0a2.528 2.528 0 0 1 2.52-2.52h5.043a2.528 2.528 0 0 1 2.522 2.52v5.042a2.528 2.528 0 0 1-2.522 2.52H8.823a2.528 2.528 0 0 1-2.52-2.52v-5.042zM8.823 5.043a2.528 2.528 0 0 1 2.52-2.522 2.528 2.528 0 0 1 2.522 2.522v2.52h-2.522a2.528 2.528 0 0 1-2.52-2.52zm0 1.261a2.528 2.528 0 0 1 2.52 2.52v5.043a2.528 2.528 0 0 1-2.522 2.522H3.78a2.528 2.528 0 0 1-2.52-2.522V8.824a2.528 2.528 0 0 1 2.52-2.52h5.043zm10.135 3.761a2.528 2.528 0 0 1 2.522-2.52 2.528 2.528 0 0 1 2.52 2.52v2.52h-2.52a2.528 2.528 0 0 1-2.522-2.52zm-1.262 0a2.528 2.528 0 0 1-2.52 2.52h-5.043a2.528 2.528 0 0 1-2.522-2.52V3.76a2.528 2.528 0 0 1 2.522-2.52h5.043a2.528 2.528 0 0 1 2.52 2.52v5.043zm-3.76 10.136a2.528 2.528 0 0 1-2.522 2.522 2.528 2.528 0 0 1-2.52-2.522v-2.52h2.52a2.528 2.528 0 0 1 2.522 2.52zm0-1.262a2.528 2.528 0 0 1-2.522-2.52v-5.043a2.528 2.528 0 0 1 2.52-2.522h5.043a2.528 2.528 0 0 1 2.52 2.522v5.043a2.528 2.528 0 0 1-2.52 2.52H15.19z"/>
+            </svg>
+            Add to Slack — It’s Free
+          </a>
+
+          <!-- 2. Interactive Visual (Slack Mockup) -->
+          <div class="slack-mockup">
+            <div class="slack-input">&gt; /safety DB_PASSWORD=b3nnett_site_2026</div>
+            <div class="slack-bot-header">
+              <img src="/Safetyvue_Slack.png" class="slack-bot-avatar" alt="App Avatar" />
+              <span class="slack-bot-name">SafetyVue Vault</span>
+              <span class="slack-bot-badge">App</span>
+            </div>
+            <div class="slack-message-box">
+              <div class="slack-msg-title">🔒 Secure Link Generated</div>
+              <div class="slack-msg-body">This link will permanently self-destruct after <strong>one view</strong> or in <strong>10 minutes</strong>:</div>
+              <a href="#" class="slack-msg-link" onclick="return false;">https://vault.safetyvue.net/secrets/3ac67f14...</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. How It Works -->
+        <h2 class="section-title">How It Works</h2>
+        <section class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">Step 1</div>
+            <h3>Enqueue Safely</h3>
+            <p>Type the <code>/safety</code> command anywhere inside your workspace followed by your sensitive text payload.</p>
+          </div>
+          
+          <div class="step-card">
+            <div class="step-num">Step 2</div>
+            <h3>Securely Route</h3>
+            <p>Vault automatically scrubs your personal team identity markers and returns an encrypted, single-use tracking link.</p>
+          </div>
+          
+          <div class="step-card">
+            <div class="step-num">Step 3</div>
+            <h3>Permanent Destruction</h3>
+            <p>The exact millisecond the recipient opens the link, the backend database record is atomically shredded. It is gone forever.</p>
+          </div>
+        </section>
+
+        <!-- 4. Value Matrix -->
+        <h2 class="section-title">Why Corporate Teams Adopt It</h2>
+        <section class="matrix-grid">
+          <div class="matrix-card">
+            <div class="matrix-icon">🛡️</div>
+            <h3>Military-Grade Cryptography</h3>
+            <p>Every secret payload is protected using robust symmetric AES-256-GCM encryption. Cleartext passwords never touch our physical hardware.</p>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-icon">⚡</div>
+            <h3>Absolute Delete-on-Read</h3>
+            <p>No caching, no soft-deletes, no secondary backups. Once retrieved, the data row is entirely wiped from existence before returning the plaintext to the user browser.</p>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-icon">📥</div>
+            <h3>Smart Format Exporting</h3>
+            <p>Recipients can seamlessly package and download revealed payloads directly into specialized .env, .md, or .docx formatting with a single click.</p>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-icon">🤖</div>
+            <h3>Crawler & Bot Protection</h3>
+            <p>Native defense mechanisms block Slack preview engines and search crawlers from accidentally indexing or opening links early, guaranteeing it only destroys on a human click.</p>
+          </div>
+        </section>
+
+        <!-- 5. Footer CTA -->
+        <footer class="footer-cta">
+          <p>Close your company's communication security loops today.</p>
+          <a href="/v1/slack/install" class="btn">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523 2.528 2.528 0 0 1-2.522-2.523 2.528 2.528 0 0 1 2.522-2.52h2.52v2.52zm1.261 0a2.528 2.528 0 0 1 2.52-2.52h5.043a2.528 2.528 0 0 1 2.522 2.52v5.042a2.528 2.528 0 0 1-2.522 2.52H8.823a2.528 2.528 0 0 1-2.52-2.52v-5.042zM8.823 5.043a2.528 2.528 0 0 1 2.52-2.522 2.528 2.528 0 0 1 2.522 2.522v2.52h-2.522a2.528 2.528 0 0 1-2.52-2.52zm0 1.261a2.528 2.528 0 0 1 2.52 2.52v5.043a2.528 2.528 0 0 1-2.522 2.522H3.78a2.528 2.528 0 0 1-2.52-2.522V8.824a2.528 2.528 0 0 1 2.52-2.52h5.043zm10.135 3.761a2.528 2.528 0 0 1 2.522-2.52 2.528 2.528 0 0 1 2.52 2.52v2.52h-2.52a2.528 2.528 0 0 1-2.522-2.52zm-1.262 0a2.528 2.528 0 0 1-2.52 2.52h-5.043a2.528 2.528 0 0 1-2.522-2.52V3.76a2.528 2.528 0 0 1 2.522-2.52h5.043a2.528 2.528 0 0 1 2.52 2.52v5.043zm-3.76 10.136a2.528 2.528 0 0 1-2.522 2.522 2.528 2.528 0 0 1-2.52-2.522v-2.52h2.52a2.528 2.528 0 0 1 2.522 2.52zm0-1.262a2.528 2.528 0 0 1-2.522-2.52v-5.043a2.528 2.528 0 0 1 2.52-2.522h5.043a2.528 2.528 0 0 1 2.52 2.522v5.043a2.528 2.528 0 0 1-2.52 2.52H15.19z"/>
+            </svg>
+            Install SafetyVue Vault
+          </a>
+          <div class="copyright">
+            Powered by <a href="/" target="_blank">SafetyVue Tech Lab</a>
+          </div>
+        </footer>
       </div>
     </body>
     </html>
