@@ -157,8 +157,33 @@ router.get('/oauth/redirect', async (req, res): Promise<void> => {
     // Use the team domain name if available, otherwise fallback
     const teamDomain = data.team?.domain ? `${data.team.domain}.slack.com` : `${teamName.toLowerCase().replace(/[^a-z0-9]/g, '')}.slack.com`;
     const installerId = data.authed_user?.id;
-    // Note: User emails are available if user scopes are requested, but fallback if not
-    const installerEmail = data.authed_user?.email || null;
+    // Fetch the installer's email address using the bot token and installer's ID
+    let installerEmail: string | null = null;
+    if (data.access_token && installerId) {
+      try {
+        const userInfoResponse = await fetch(`https://slack.com/api/users.info?user=${installerId}`, {
+          headers: {
+            'Authorization': `Bearer ${data.access_token}`
+          }
+        });
+        const userInfo = (await userInfoResponse.json()) as {
+          ok: boolean;
+          user?: {
+            profile?: {
+              email?: string;
+            };
+          };
+          error?: string;
+        };
+        if (userInfo.ok && userInfo.user?.profile?.email) {
+          installerEmail = userInfo.user.profile.email;
+        } else {
+          console.warn('Could not retrieve user email via users.info:', userInfo.error || 'no email field');
+        }
+      } catch (err) {
+        console.error('Error fetching user info from Slack API:', err);
+      }
+    }
 
     if (teamId) {
       await db.saveLead({
