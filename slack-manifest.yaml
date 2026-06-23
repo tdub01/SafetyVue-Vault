@@ -12,6 +12,8 @@ features:
       description: Encrypts and transmits a secure, self-destructing data link.
       usage_hint: [your sensitive key or password here]
 oauth_config:
+  redirect_urls:
+    - https://vault.safetyvue.net/v1/slack/oauth/redirect
   scopes:
     bot:
       - commands
