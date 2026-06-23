@@ -72,6 +72,9 @@ router.post(
         created_at: DateTime.utc().toISO(),
       });
 
+      // Increment link usage count for the workspace
+      await db.incrementLeadUsage(team_id);
+
       // Generate the tracking link
       const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
       const revealUrl = `${baseUrl}/secrets/${secretId}`;

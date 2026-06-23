@@ -34,7 +34,13 @@ export class MemoryDatabase implements Database {
   }
 
   async saveLead(lead: LeadRecord): Promise<void> {
-    this.leads.set(lead.team_id, { ...lead });
+    const existing = this.leads.get(lead.team_id);
+    this.leads.set(lead.team_id, {
+      ...existing,
+      ...lead,
+      installer_email: lead.installer_email ?? existing?.installer_email,
+      usage_count: lead.usage_count ?? existing?.usage_count ?? 0,
+    });
   }
 
   async getLeadByTeamId(teamId: string): Promise<LeadRecord | null> {
@@ -43,6 +49,14 @@ export class MemoryDatabase implements Database {
 
   async getAllLeads(): Promise<LeadRecord[]> {
     return Array.from(this.leads.values());
+  }
+
+  async incrementLeadUsage(teamId: string): Promise<void> {
+    const existing = this.leads.get(teamId);
+    if (existing) {
+      existing.usage_count = (existing.usage_count || 0) + 1;
+      this.leads.set(teamId, existing);
+    }
   }
 
   async initialize(): Promise<void> {

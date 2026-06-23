@@ -12,6 +12,7 @@ export interface LeadRecord {
   installer_id?: string;
   installer_email?: string;
   created_at: string; // ISO 8601 UTC string
+  usage_count?: number;
 }
 
 export interface Database {
@@ -46,6 +47,11 @@ export interface Database {
    * Retrieves all captured B2B leads.
    */
   getAllLeads(): Promise<LeadRecord[]>;
+
+  /**
+   * Increments the link usage count (slash command executions) for a specific team.
+   */
+  incrementLeadUsage(teamId: string): Promise<void>;
 
   /**
    * Optional helper to initialize connections or run local schema creation.

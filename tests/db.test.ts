@@ -125,6 +125,54 @@ describe('Database Repositories', () => {
         expect(retrieved?.team_domain).toBe('new-domain.slack.com');
         expect(retrieved?.installer_email).toBe('new-installer@safetyvue.com');
       });
+
+      it('should preserve existing installer email if a subsequent saveLead update does not contain it', async () => {
+        const leadInitial: LeadRecord = {
+          team_id: 'T12345',
+          team_domain: 'safetyvue-test.slack.com',
+          installer_id: 'U111',
+          installer_email: 'builder@safetyvue.com',
+          created_at: DateTime.utc().minus({ days: 1 }).toISO()!,
+        };
+
+        const leadWithoutEmail: LeadRecord = {
+          team_id: 'T12345',
+          team_domain: 'safetyvue-test.slack.com',
+          installer_id: 'U111',
+          created_at: DateTime.utc().toISO()!,
+        };
+
+        await database.saveLead(leadInitial);
+        await database.saveLead(leadWithoutEmail);
+
+        const retrieved = await database.getLeadByTeamId('T12345');
+        expect(retrieved?.installer_email).toBe('builder@safetyvue.com');
+      });
+
+      it('should track and increment lead link usage count', async () => {
+        const lead: LeadRecord = {
+          team_id: 'T-COUNT',
+          team_domain: 'count.slack.com',
+          installer_id: 'U111',
+          created_at: DateTime.utc().toISO()!,
+        };
+
+        await database.saveLead(lead);
+
+        // Initial count should default to 0
+        const initial = await database.getLeadByTeamId('T-COUNT');
+        expect(initial?.usage_count).toBe(0);
+
+        // Increment once
+        await database.incrementLeadUsage('T-COUNT');
+        const afterOne = await database.getLeadByTeamId('T-COUNT');
+        expect(afterOne?.usage_count).toBe(1);
+
+        // Increment again
+        await database.incrementLeadUsage('T-COUNT');
+        const afterTwo = await database.getLeadByTeamId('T-COUNT');
+        expect(afterTwo?.usage_count).toBe(2);
+      });
     });
   };
 

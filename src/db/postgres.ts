@@ -32,7 +32,8 @@ export class PostgresDatabase implements Database {
         team_domain VARCHAR(255) NOT NULL,
         installer_id VARCHAR(50),
         installer_email VARCHAR(255),
-        created_at TIMESTAMP NOT NULL
+        created_at TIMESTAMP NOT NULL,
+        usage_count INT DEFAULT 0
       );
     `;
 
@@ -95,13 +96,14 @@ export class PostgresDatabase implements Database {
 
   async saveLead(lead: LeadRecord): Promise<void> {
     const query = `
-      INSERT INTO leads (team_id, team_domain, installer_id, installer_email, created_at)
-      VALUES ($1, $2, $3, $4, $5::timestamp)
+      INSERT INTO leads (team_id, team_domain, installer_id, installer_email, created_at, usage_count)
+      VALUES ($1, $2, $3, $4, $5::timestamp, $6)
       ON CONFLICT (team_id) DO UPDATE 
       SET team_domain = EXCLUDED.team_domain,
           installer_id = EXCLUDED.installer_id,
-          installer_email = EXCLUDED.installer_email,
-          created_at = EXCLUDED.created_at
+          installer_email = COALESCE(EXCLUDED.installer_email, leads.installer_email),
+          created_at = EXCLUDED.created_at,
+          usage_count = COALESCE(EXCLUDED.usage_count, leads.usage_count)
     `;
     const values = [
       lead.team_id,
@@ -109,6 +111,7 @@ export class PostgresDatabase implements Database {
       lead.installer_id || null,
       lead.installer_email || null,
       lead.created_at,
+      lead.usage_count ?? 0,
     ];
     await this.pool.query(query, values);
   }
@@ -126,6 +129,7 @@ export class PostgresDatabase implements Database {
       installer_id: row.installer_id,
       installer_email: row.installer_email,
       created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+      usage_count: row.usage_count,
     };
   }
 
@@ -138,7 +142,17 @@ export class PostgresDatabase implements Database {
       installer_id: row.installer_id,
       installer_email: row.installer_email,
       created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+      usage_count: row.usage_count,
     }));
+  }
+
+  async incrementLeadUsage(teamId: string): Promise<void> {
+    const query = `
+      UPDATE leads 
+      SET usage_count = COALESCE(usage_count, 0) + 1 
+      WHERE team_id = $1
+    `;
+    await this.pool.query(query, [teamId]);
   }
 
   async close(): Promise<void> {

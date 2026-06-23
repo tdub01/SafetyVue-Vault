@@ -86,7 +86,13 @@ export class JsonFileDatabase implements Database {
 
   async saveLead(lead: LeadRecord): Promise<void> {
     const db = this.readDb();
-    db.leads[lead.team_id] = { ...lead };
+    const existing = db.leads[lead.team_id];
+    db.leads[lead.team_id] = {
+      ...existing,
+      ...lead,
+      installer_email: lead.installer_email ?? existing?.installer_email,
+      usage_count: lead.usage_count ?? existing?.usage_count ?? 0,
+    };
     this.writeDb(db);
   }
 
@@ -98,6 +104,16 @@ export class JsonFileDatabase implements Database {
   async getAllLeads(): Promise<LeadRecord[]> {
     const db = this.readDb();
     return Object.values(db.leads);
+  }
+
+  async incrementLeadUsage(teamId: string): Promise<void> {
+    const db = this.readDb();
+    const existing = db.leads[teamId];
+    if (existing) {
+      existing.usage_count = (existing.usage_count || 0) + 1;
+      db.leads[teamId] = existing;
+      this.writeDb(db);
+    }
   }
 
   async close(): Promise<void> {
