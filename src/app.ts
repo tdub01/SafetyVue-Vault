@@ -410,7 +410,7 @@ app.get('/', (req, res) => {
 
           <!-- 2. Interactive Visual (Slack Mockup) -->
           <div class="slack-mockup">
-            <div class="slack-input">&gt; /safety DB_PASSWORD=b3nnett_site_2026</div>
+            <div class="slack-input">&gt; /safety DB_PASSWORD=production_db_secret_pass</div>
             <div class="slack-bot-header">
               <img src="/Safetyvue_Slack.png" class="slack-bot-avatar" alt="App Avatar" />
               <span class="slack-bot-name">SafetyVue Vault</span>
