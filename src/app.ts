@@ -177,6 +177,8 @@ app.get('/', (req, res) => {
           margin-bottom: 14px;
           border-left: 3px solid #52525b;
           padding-left: 12px;
+          word-break: break-all;
+          overflow-wrap: break-word;
         }
 
         .slack-bot-header {
@@ -238,6 +240,10 @@ app.get('/', (req, res) => {
           padding: 4px 8px;
           border-radius: 3px;
           border: 1px dashed rgba(192, 250, 30, 0.2);
+          max-width: 100%;
+          word-break: break-all;
+          overflow-wrap: break-word;
+          box-sizing: border-box;
         }
 
         /* Headings */
