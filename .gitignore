@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Production Build
+dist/
+
+# Local Environment Variables
+.env
+.env.local
+
+# Databases and Local Data Cache
+data/
+
+# Logs
+*.log
+logs/
+
+# IDE and System Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

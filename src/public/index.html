@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafetyVue Vault - Secure Secret</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔒</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="glow-bg">
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+  </div>
+
+  <main class="container">
+    <header class="logo-container">
+      <span class="logo-icon">🔒</span>
+      <h1 class="brand-title">SafetyVue <span class="accent-text">Vault</span></h1>
+    </header>
+
+    <!-- State 1: Ready to Reveal -->
+    <div id="reveal-card" class="card active">
+      <div class="card-badge">Single Use Only</div>
+      <h2>Secure Data Link Received</h2>
+      <p class="description">
+        This secret is encrypted and stored in an ephemeral cache. Clicking below will permanently destroy the record and reveal the secret.
+      </p>
+      <button id="btn-reveal" class="btn btn-primary">
+        <span class="btn-text">Reveal Secret</span>
+        <span class="loader hidden"></span>
+      </button>
+      <footer class="card-footer">
+        🔒 Encrypted with AES-256-GCM. Active delete-on-read is enforced.
+      </footer>
+    </div>
+
+    <!-- State 2: Decrypted Content -->
+    <div id="secret-card" class="card">
+      <div class="card-badge success-badge">Destroyed from DB</div>
+      <h2>Secret Revealed</h2>
+      <p class="description">
+        This secret has been permanently deleted from the database. It cannot be recovered or viewed again. Copy it now!
+      </p>
+      
+      <div class="secret-box">
+        <pre><code id="secret-value">Loading...</code></pre>
+        <button id="btn-copy" class="btn btn-secondary" aria-label="Copy to clipboard">
+          <span id="copy-icon">📋</span>
+          <span id="copy-text">Copy</span>
+        </button>
+      </div>
+
+      <div class="warning-banner">
+        ⚠️ DO NOT REFRESH OR CLOSE THIS TAB until you copy your secret. It is gone forever from the server.
+      </div>
+    </div>
+
+    <!-- State 3: Error / Not Found / Expired -->
+    <div id="error-card" class="card">
+      <div class="card-badge error-badge">Invalid Link</div>
+      <h2 id="error-title">Secret Unavailable</h2>
+      <p id="error-desc" class="description">
+        This link is invalid, expired, or has already been opened and deleted.
+      </p>
+      <div class="divider"></div>
+      <p class="promo-text">
+        Want to send your own secure, self-destructing secrets? Add SafetyVue Vault to Slack for free!
+      </p>
+      <a href="/v1/slack/install" class="btn btn-accent">Add to Slack</a>
+    </div>
+
+    <footer class="app-footer">
+      Powered by <a href="/" target="_blank">SafetyVue Tech Lab</a>
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="polite">
+    Copied to clipboard!
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
