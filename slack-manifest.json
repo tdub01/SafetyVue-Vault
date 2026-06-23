@@ -1,0 +1,30 @@
+{
+  "_metadata": {
+    "major_version": 1
+  },
+  "display_information": {
+    "name": "SafetyVue Vault"
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "SafetyVue Vault",
+      "always_online": false
+    },
+    "slash_commands": [
+      {
+        "command": "/safety",
+        "url": "https://vault.safetyvue.net/v1/slack/safety",
+        "description": "Encrypts and transmits a secure, self-destructing data link.",
+        "usage_hint": "[your sensitive key or password here]"
+      }
+    ]
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "commands",
+        "chat:write"
+      ]
+    }
+  }
+}
