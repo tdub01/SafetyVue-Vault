@@ -11,6 +11,8 @@
   --primary-hover: #2563eb;
   --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #7c3aed 100%);
   
+  --secret-text: #38bdf8;
+  
   --success-color: #10b981;
   --success-bg: rgba(16, 185, 129, 0.1);
   --success-border: rgba(16, 185, 129, 0.3);
@@ -20,8 +22,8 @@
   --error-border: rgba(239, 68, 68, 0.3);
   
   --warning-color: #f59e0b;
-  --warning-bg: rgba(245, 158, 11, 0.08);
-  --warning-border: rgba(245, 158, 11, 0.2);
+  --warning-bg: rgba(245, 158, 11, 0.06);
+  --warning-border-left: #f59e0b;
   
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
@@ -115,7 +117,8 @@ body {
 }
 
 .logo-icon {
-  font-size: 32px;
+  width: 48px;
+  height: 48px;
   filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.4));
   animation: pulse-slow 3s infinite ease-in-out;
 }
@@ -328,7 +331,7 @@ h2 {
 .secret-box code {
   font-family: var(--font-mono);
   font-size: 16px;
-  color: #60a5fa;
+  color: var(--secret-text);
   word-break: break-all;
   white-space: pre-wrap;
 }
@@ -336,7 +339,8 @@ h2 {
 /* Warning Banner */
 .warning-banner {
   background: var(--warning-bg);
-  border: 1px solid var(--warning-border);
+  border: none;
+  border-left: 4px solid var(--warning-border-left);
   color: #fbbf24;
   border-radius: 12px;
   padding: 14px 20px;
