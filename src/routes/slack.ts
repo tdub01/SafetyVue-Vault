@@ -32,7 +32,7 @@ router.post(
       if (!text || !text.trim()) {
         res.json({
           response_type: 'ephemeral',
-          text: '⚠️ **Usage**: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link.',
+          text: '*Usage*: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link.',
         });
         return;
       }
@@ -41,7 +41,7 @@ router.post(
       if (!masterSecret) {
         res.json({
           response_type: 'ephemeral',
-          text: '❌ **Error**: The server is missing the master encryption key configuration. Please contact your administrator.',
+          text: '*Error*: The server is missing the master encryption key configuration. Please contact your administrator.',
         });
         return;
       }
@@ -79,13 +79,13 @@ router.post(
       // Return temporary token link to the user as an ephemeral message
       res.json({
         response_type: 'ephemeral',
-        text: `🔒 *SafetyVue Vault: Secure Link Generated*\n\nThis secret link will self-destruct after **one view** or in **10 minutes**:\n👉 ${revealUrl}\n\n_Note: Share this link securely. Once opened, the secret will permanently vanish from our servers._`,
+        text: `*SafetyVue Vault: Secure Link Generated*\n\nThis secret link will self-destruct after **one view** or in **10 minutes**:\n${revealUrl}\n\n_Note: Share this link securely. Once opened, the secret will permanently vanish from our servers._`,
       });
     } catch (error) {
       console.error('Error handling slash command /safety:', error);
       res.json({
         response_type: 'ephemeral',
-        text: '❌ **Error**: An error occurred while securing your secret. Please try again.',
+        text: '*Error*: An error occurred while securing your secret. Please try again.',
       });
     }
   }

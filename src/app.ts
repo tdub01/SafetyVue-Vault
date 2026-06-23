@@ -417,7 +417,13 @@ app.get('/', (req, res) => {
               <span class="slack-bot-badge">App</span>
             </div>
             <div class="slack-message-box">
-              <div class="slack-msg-title">🔒 Secure Link Generated</div>
+              <div class="slack-msg-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:13px; height:13px; display:inline-block; vertical-align:middle; position:relative; top:-1px; margin-right:4px;">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Secure Link Generated
+              </div>
               <div class="slack-msg-body">This link will permanently self-destruct after <strong>one view</strong> or in <strong>10 minutes</strong>:</div>
               <a href="#" class="slack-msg-link" onclick="return false;">https://vault.safetyvue.net/secrets/3ac67f14...</a>
             </div>
@@ -450,25 +456,44 @@ app.get('/', (req, res) => {
         <h2 class="section-title">Why Corporate Teams Adopt It</h2>
         <section class="matrix-grid">
           <div class="matrix-card">
-            <div class="matrix-icon">🛡️</div>
+            <div class="matrix-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
             <h3>Military-Grade Cryptography</h3>
             <p>Every secret payload is protected using robust symmetric AES-256-GCM encryption. Cleartext passwords never touch our physical hardware.</p>
           </div>
 
           <div class="matrix-card">
-            <div class="matrix-icon">⚡</div>
+            <div class="matrix-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
             <h3>Absolute Delete-on-Read</h3>
             <p>No caching, no soft-deletes, no secondary backups. Once retrieved, the data row is entirely wiped from existence before returning the plaintext to the user browser.</p>
           </div>
 
           <div class="matrix-card">
-            <div class="matrix-icon">📥</div>
+            <div class="matrix-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </div>
             <h3>Smart Format Exporting</h3>
             <p>Recipients can seamlessly package and download revealed payloads directly into specialized .env, .md, or .docx formatting with a single click.</p>
           </div>
 
           <div class="matrix-card">
-            <div class="matrix-icon">🤖</div>
+            <div class="matrix-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M12 2v2M5 21v-2M19 21v-2M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
             <h3>Crawler & Bot Protection</h3>
             <p>Native defense mechanisms block Slack preview engines and search crawlers from accidentally indexing or opening links early, guaranteeing it only destroys on a human click.</p>
           </div>
@@ -484,10 +509,160 @@ app.get('/', (req, res) => {
             Install SafetyVue Vault
           </a>
           <div class="copyright">
-            Powered by <a href="/" target="_blank">SafetyVue Tech Lab</a>
+            &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
           </div>
         </footer>
       </div>
+    </body>
+    </html>
+  `);
+});
+
+// Legal terms & privacy route
+app.get('/legal', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>SafetyVue Vault - Terms & Privacy</title>
+      <link rel="icon" type="image/x-icon" href="/favicon.ico">
+      <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="/style.css">
+      <style>
+        .legal-content h2 {
+          font-size: 16px;
+          font-weight: 700;
+          color: var(--primary-color);
+          margin-top: 32px;
+          margin-bottom: 12px;
+          font-family: var(--font-mono);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        .legal-content h3 {
+          font-size: 14px;
+          font-weight: 700;
+          color: #ffffff;
+          margin-top: 20px;
+          margin-bottom: 8px;
+        }
+        .legal-content p {
+          font-size: 13.5px;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          margin-bottom: 16px;
+        }
+        .legal-content ul {
+          margin-bottom: 16px;
+          padding-left: 20px;
+        }
+        .legal-content li {
+          font-size: 13.5px;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          margin-bottom: 8px;
+        }
+        .legal-meta {
+          font-size: 12.5px;
+          font-family: var(--font-mono);
+          color: var(--text-secondary);
+          margin-bottom: 24px;
+          border-bottom: 1px solid var(--border-color);
+          padding-bottom: 16px;
+        }
+        .legal-meta div {
+          margin-bottom: 4px;
+        }
+        .back-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--primary-color);
+          text-decoration: none;
+          font-family: var(--font-mono);
+          font-size: 12px;
+          margin-bottom: 24px;
+          transition: opacity 0.2s;
+        }
+        .back-btn:hover {
+          opacity: 0.8;
+          text-decoration: underline;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="glow-bg">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+      </div>
+
+      <main class="container">
+        <header class="logo-container" style="margin-bottom: 30px;">
+          <img src="/Safetyvue_Slack.png" class="logo-icon" alt="SafetyVue Logo" />
+          <h1 class="brand-title">SafetyVue <span class="accent-text">Vault</span></h1>
+        </header>
+
+        <div class="card active" style="max-width: 700px; width: 100%; text-align: left; align-items: stretch; margin-bottom: 40px; padding: 40px;">
+          <a href="/" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Home
+          </a>
+          
+          <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Terms & Privacy Policy</h2>
+          
+          <div class="legal-meta">
+            <div>Effective Date: June 23, 2026</div>
+            <div>Operated by: AvantVue LLC ("we," "us," or "our")</div>
+            <div>Product Link: <a href="https://vault.safetyvue.net" style="color: var(--primary-color); text-decoration: none;">SafetyVue</a></div>
+          </div>
+
+          <div class="legal-content">
+            <p>This policy governs your use of the SafetyVue Vault Slack Application and its associated web routing framework (<code>vault.safetyvue.net</code>). By installing or interacting with this service, you agree to these transparent operating practices.</p>
+
+            <h2>I. Privacy & Data Handling Policy</h2>
+            <p>We prioritize a zero-knowledge architecture. Our systems are deliberately engineered to minimize data footprints and ensure secure, ephemeral processing.</p>
+
+            <h3>Payload Encryption</h3>
+            <p>All sensitive data payloads transmitted via the <code>/safety</code> slash command are encrypted on our server infrastructure using industry-standard AES-256-GCM symmetric encryption prior to database entry. Cleartext passwords or tokens are never stored permanently on our hardware.</p>
+
+            <h3>Enforced Ephemeral Retention</h3>
+            <p>Data payloads are subject to strict, automated destruction boundaries. A record is permanently, atomically purged from our production database upon the occurrence of either event:</p>
+            <ul>
+              <li><strong>Immediate Access:</strong> The single-use tracking link is opened by a recipient.</li>
+              <li><strong>Time Expiration:</strong> A maximum window of 10 minutes from creation elapses without retrieval.</li>
+            </ul>
+
+            <h3>Lead Generation & Workspace Metrics</h3>
+            <p>To support the frictionless installation architecture of our business utility model, our platform automatically logs the following organization markers during workspace installation:</p>
+            <ul>
+              <li>Slack Team ID and associated domain (e.g., <code>company.slack.com</code>).</li>
+              <li>The designated OAuth Installer ID and verified enterprise installer email address.</li>
+            </ul>
+
+            <h3>Zero Third-Party Sharing</h3>
+            <p>We do not broker, rent, sell, or distribute collected enterprise email data or workspace metrics to external third-party tracking services or data clearinghouses.</p>
+
+            <h2>II. Terms of Service</h2>
+            <h3>Acceptable Use Guidelines</h3>
+            <p>SafetyVue Vault is provided as an administrative secure transmission container. You agree not to utilize the platform to deliberately transmit illicit payloads, malicious code executables, or data strings that violate regional regulatory protocols.</p>
+
+            <h3>Zero Retrieval Guarantee</h3>
+            <p>Due to our atomic Delete-on-Read database execution rules, once a payload is destroyed, purged, or expired, it cannot be recovered, reconstructed, or restored by AvantVue LLC or any automated backup restore point. Use the local frontend data exporter options to back up necessary environment formats securely.</p>
+
+            <h3>Limitation of Liability</h3>
+            <p>SafetyVue Vault is provided on an "as-is" and "as-available" operational basis. AvantVue LLC disclaims all implicit software warranties. In no event shall AvantVue LLC be held financially or operationally liable for unexpected communication downtime, credential mismanagement, or downstream data transmission losses within your workspace.</p>
+          </div>
+        </div>
+
+        <footer class="app-footer">
+          &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
+        </footer>
+      </main>
     </body>
     </html>
   `);

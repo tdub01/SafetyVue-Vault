@@ -215,4 +215,14 @@ describe('Express API Integration', () => {
       expect(res.body.success).toBe(true);
     });
   });
+
+  describe('Legal policy endpoint GET /legal', () => {
+    it('should return 200 OK and render the terms & privacy policy page', async () => {
+      const res = await request(app).get('/legal');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('Terms & Privacy Policy');
+      expect(res.text).toContain('AvantVue LLC');
+      expect(res.text).toContain('SafetyVue');
+    });
+  });
 });

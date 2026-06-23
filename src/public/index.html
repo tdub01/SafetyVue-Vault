@@ -36,7 +36,12 @@
         <span class="loader hidden"></span>
       </button>
       <footer class="card-footer">
-        <span class="footer-icon">🛡️</span> AES-256-GCM encrypted. Active delete-on-read is enforced.
+        <span class="footer-icon" style="display:inline-flex; align-items:center; color: var(--primary-color);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px; height:12px;">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        AES-256-GCM encrypted. Active delete-on-read is enforced.
       </footer>
     </div>
 
@@ -52,13 +57,12 @@
         <pre><code id="secret-value">Loading...</code></pre>
         <div class="secret-actions">
           <button id="btn-copy" class="btn btn-secondary" aria-label="Copy to clipboard">
-            <span id="copy-icon">📋</span>
-            <span id="copy-text">Copy</span>
+            Copy
           </button>
           
           <div class="dropdown" id="download-dropdown">
             <button id="btn-download" class="btn btn-secondary dropdown-toggle" aria-label="Download as file" aria-haspopup="true" aria-expanded="false">
-              <span>📥</span> Download
+              Download
             </button>
             <div class="dropdown-menu" role="menu">
               <button data-ext="env" class="dropdown-item" role="menuitem">.env <span class="ext-desc">Config</span></button>
@@ -71,7 +75,12 @@
       </div>
 
       <div class="warning-banner">
-        ⚠️ DO NOT REFRESH OR CLOSE THIS TAB until you copy your secret. It is gone forever from the server.
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; flex-shrink:0; margin-top:1px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>DO NOT REFRESH OR CLOSE THIS TAB until you copy your secret. It is gone forever from the server.</span>
       </div>
     </div>
 
@@ -90,7 +99,7 @@
     </div>
 
     <footer class="app-footer">
-      Powered by <a href="/" target="_blank">SafetyVue Tech Lab</a>
+      &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
     </footer>
   </main>
 

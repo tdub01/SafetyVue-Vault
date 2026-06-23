@@ -86,11 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
       await navigator.clipboard.writeText(textToCopy);
       
       // Update Copy button state
-      const copyText = document.getElementById('copy-text');
-      const copyIcon = document.getElementById('copy-icon');
-      
-      copyText.textContent = 'Copied!';
-      copyIcon.textContent = '✓';
+      btnCopy.textContent = 'Copied!';
       btnCopy.classList.add('success');
       
       // Show Toast notification
@@ -104,8 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
         toast.classList.remove('show');
         setTimeout(() => toast.classList.add('hidden'), 200);
         
-        copyText.textContent = 'Copy';
-        copyIcon.textContent = '📋';
+        btnCopy.textContent = 'Copy';
         btnCopy.classList.remove('success');
       }, 2500);
       
