@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   const btnReveal = document.getElementById('btn-reveal');
   const btnCopy = document.getElementById('btn-copy');
+  const btnDownload = document.getElementById('btn-download');
+  const downloadDropdown = document.getElementById('download-dropdown');
   const toast = document.getElementById('toast');
   
   const revealCard = document.getElementById('reveal-card');
@@ -10,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const secretValue = document.getElementById('secret-value');
   const errorTitle = document.getElementById('error-title');
   const errorDesc = document.getElementById('error-desc');
+
+  let decryptedPlaintext = '';
 
   // Parse Secret ID from URL path: /secrets/:id
   const pathParts = window.location.pathname.split('/');
@@ -44,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await response.json();
         
         // Populate secret
+        decryptedPlaintext = data.plaintext;
         secretValue.textContent = data.plaintext;
         
         // Transition card
@@ -109,6 +114,60 @@ document.addEventListener('DOMContentLoaded', () => {
       alert('Failed to copy. Please manually select and copy the text.');
     }
   });
+
+  // Handle Dropdown toggle
+  btnDownload.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = downloadDropdown.classList.toggle('open');
+    btnDownload.setAttribute('aria-expanded', isOpen);
+  });
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', () => {
+    downloadDropdown.classList.remove('open');
+    btnDownload.setAttribute('aria-expanded', 'false');
+  });
+
+  // Handle dropdown format items click
+  const dropdownItems = downloadDropdown.querySelectorAll('.dropdown-item');
+  dropdownItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      const ext = e.currentTarget.getAttribute('data-ext');
+      if (decryptedPlaintext && ext) {
+        downloadSecretAsFile(decryptedPlaintext, ext);
+      }
+      downloadDropdown.classList.remove('open');
+      btnDownload.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Client-side file generation and export
+  function downloadSecretAsFile(plaintext, extension) {
+    let mimeType = 'text/plain';
+    let filename = `vault-secret.${extension}`;
+    let finalContent = plaintext;
+
+    switch (extension) {
+      case 'env':
+        filename = '.env';
+        break;
+      case 'md':
+        mimeType = 'text/markdown';
+        break;
+      case 'docx':
+        mimeType = 'application/msword';
+        finalContent = `\uFEFF${plaintext}`; 
+        break;
+    }
+
+    const blob = new Blob([finalContent], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   function showError(title, message) {
     errorTitle.textContent = title;
