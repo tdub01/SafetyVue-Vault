@@ -430,7 +430,7 @@ app.get('/', (req, res) => {
                 </svg>
                 Secure Link Generated
               </div>
-              <div class="slack-msg-body">This link will permanently self-destruct after <strong>one view</strong> or in <strong>10 minutes</strong>:</div>
+              <div class="slack-msg-body">This link will permanently self-destruct after <strong>one view</strong> or in <strong id="mock-timer" style="color: var(--primary-color); font-family: var(--font-mono);">7d 00h 00m 00s</strong>:</div>
               <a href="#" class="slack-msg-link" onclick="return false;">https://vault.safetyvue.net/secrets/3ac67f14...</a>
             </div>
           </div>
@@ -519,6 +519,27 @@ app.get('/', (req, res) => {
           </div>
         </footer>
       </div>
+
+      <script>
+        // Mock countdown timer for the landing page visual
+        const timerEl = document.getElementById('mock-timer');
+        let timeLeft = (7 * 24 * 60 * 60) + (3 * 3600) + (42 * 60) + 18; // Start at 7d 3h 42m 18s for visual interest
+
+        function updateMockTimer() {
+          const d = Math.floor(timeLeft / (24 * 3600));
+          const h = Math.floor((timeLeft % (24 * 3600)) / 3600);
+          const m = Math.floor((timeLeft % 3600) / 60);
+          const s = timeLeft % 60;
+
+          const pad = (n) => n.toString().padStart(2, '0');
+          timerEl.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+          
+          if (timeLeft > 0) timeLeft--;
+        }
+
+        setInterval(updateMockTimer, 1000);
+        updateMockTimer();
+      </script>
     </body>
     </html>
   `);
@@ -615,6 +636,15 @@ app.get('/about', (req, res) => {
               <li><strong>Anti-Crawler Defense:</strong> Native safeguards block link unfurlers and search bots from accidentally "reading" and destroying secrets early.</li>
               <li><strong>B2B Document Wrapper:</strong> Revealed secrets can be exported directly to <code>.env</code>, <code>.md</code>, or <code>.docx</code> formats via our client-side generator.</li>
             </ul>
+            <h2>Operational Transparency</h2>
+            <p>We believe that security tools should be simple, open, and honest about how they handle your data. This vault was built to solve the "password in chat" problem without creating a new data liability for your team.</p>
+            
+            <h2 style="margin-top: 32px;">The AvantVue Ecosystem</h2>
+            <p>SafetyVue Vault is part of a suite of high-performance tools designed for safety consultants and contractors. Explore our other platforms:</p>
+            <div style="display: flex; gap: 16px; margin-top: 16px;">
+              <a href="https://safetyvue.net" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px;">SafetyVue.net</a>
+              <a href="https://dealvue.com" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px;">DealVue.com</a>
+            </div>
           </div>
         </div>
 
@@ -722,49 +752,42 @@ app.get('/legal', (req, res) => {
             Back to Home
           </a>
           
-          <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Terms & Privacy Policy</h2>
+          <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 8px;">Legal Documentation</h2>
           
           <div class="legal-meta">
             <div>Effective Date: June 23, 2026</div>
-            <div>Operated by: AvantVue LLC ("we," "us," or "our")</div>
-            <div>Product Link: <a href="https://vault.safetyvue.net" style="color: var(--primary-color); text-decoration: none;">SafetyVue</a></div>
+            <div>Operated by: <strong>SafetyVue Vault</strong>, a product of <strong>AvantVue LLC</strong></div>
+            <div>Product Link: <a href="https://vault.safetyvue.net" style="color: var(--primary-color); text-decoration: none;">SafetyVue Vault</a></div>
           </div>
 
           <div class="legal-content">
-            <p>This policy governs your use of the SafetyVue Vault Slack Application and its associated web routing framework (<code>vault.safetyvue.net</code>). By installing or interacting with this service, you agree to these transparent operating practices.</p>
+            <p>This document contains both our <strong>Privacy Policy</strong> and <strong>Terms of Service</strong>. By using SafetyVue Vault, you agree to these practices.</p>
 
-            <h2>I. Privacy & Data Handling Policy</h2>
-            <p>We prioritize a zero-knowledge architecture. Our systems are deliberately engineered to minimize data footprints and ensure secure, ephemeral processing.</p>
+            <h2 style="color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-top: 40px;">Part 1: Privacy Policy</h2>
+            <p>We are committed to a "Privacy-First" architecture. Here is how we handle your data:</p>
 
-            <h3>Payload Encryption</h3>
-            <p>All sensitive data payloads transmitted via the <code>/safety</code> slash command are encrypted on our server infrastructure using industry-standard AES-256-GCM symmetric encryption prior to database entry. Cleartext passwords or tokens are never stored permanently on our hardware.</p>
+            <h3>1.1 Zero-Knowledge Encryption</h3>
+            <p>All sensitive payloads sent via the <code>/safety</code> command are encrypted using AES-256-GCM. We never store or transmit cleartext passwords. We cannot read your secrets.</p>
 
-            <h3>Enforced Ephemeral Retention</h3>
-            <p>Data payloads are subject to strict, automated destruction boundaries. A record is permanently, atomically purged from our production database upon the occurrence of either event:</p>
-            <ul>
-              <li><strong>Immediate Access:</strong> The single-use tracking link is opened by a recipient.</li>
-              <li><strong>Time Expiration:</strong> A maximum window of 10 minutes from creation elapses without retrieval.</li>
-            </ul>
+            <h3>1.2 Atomic Destruction</h3>
+            <p>Secrets are subject to "Delete-on-Read" enforcement. Data is atomically purged from our database immediately upon retrieval or after 7 days, whichever comes first. Once deleted, data is unrecoverable.</p>
 
-            <h3>Lead Generation & Workspace Metrics</h3>
-            <p>To support the frictionless installation architecture of our business utility model, our platform automatically logs the following organization markers during workspace installation:</p>
-            <ul>
-              <li>Slack Team ID and associated domain (e.g., <code>company.slack.com</code>).</li>
-              <li>The designated OAuth Installer ID and verified enterprise installer email address.</li>
-            </ul>
+            <h3>1.3 Data Collection (Leads)</h3>
+            <p>During the Slack installation process, we collect the <strong>installer's email address</strong> and workspace identifiers (Team ID). This information is used solely for administrative purposes and internal lead generation. We do not sell this data to third parties.</p>
 
-            <h3>Zero Third-Party Sharing</h3>
-            <p>We do not broker, rent, sell, or distribute collected enterprise email data or workspace metrics to external third-party tracking services or data clearinghouses.</p>
+            <h2 style="color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-top: 40px;">Part 2: Terms of Service</h2>
+            
+            <h3>2.1 "As-Is" Service (Free Usage)</h3>
+            <p>SafetyVue Vault is provided as a <strong>free utility</strong> on an "as-is" and "as-available" basis. While we strive for 99.9% uptime, we make no warranties regarding service availability or the absolute security of data transmission over the internet.</p>
 
-            <h2>II. Terms of Service</h2>
-            <h3>Acceptable Use Guidelines</h3>
-            <p>SafetyVue Vault is provided as an administrative secure transmission container. You agree not to utilize the platform to deliberately transmit illicit payloads, malicious code executables, or data strings that violate regional regulatory protocols.</p>
+            <h3>2.2 Governing Law</h3>
+            <p>These terms are governed by the laws of the <strong>State of Delaware</strong>. Any disputes shall be resolved via binding arbitration in Wilmington, Delaware, under the rules of the American Arbitration Association.</p>
 
-            <h3>Zero Retrieval Guarantee</h3>
-            <p>Due to our atomic Delete-on-Read database execution rules, once a payload is destroyed, purged, or expired, it cannot be recovered, reconstructed, or restored by AvantVue LLC or any automated backup restore point. Use the local frontend data exporter options to back up necessary environment formats securely.</p>
+            <h3>2.3 Limitation of Liability</h3>
+            <p>In no event shall AvantVue LLC be liable for any loss of data, profit, or business interruption arising from the use or inability to use this service, even if we have been notified of the possibility of such damage.</p>
 
-            <h3>Limitation of Liability</h3>
-            <p>SafetyVue Vault is provided on an "as-is" and "as-available" operational basis. AvantVue LLC disclaims all implicit software warranties. In no event shall AvantVue LLC be held financially or operationally liable for unexpected communication downtime, credential mismanagement, or downstream data transmission losses within your workspace.</p>
+            <h3>Contact</h3>
+            <p>Legal inquiries: <strong>legal@avantvue.net</strong></p>
           </div>
         </div>
 

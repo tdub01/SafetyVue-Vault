@@ -98,7 +98,7 @@ body {
 /* App Container */
 .container {
   width: 100%;
-  max-width: 580px;
+  max-width: 720px; /* Increased from 580px for better long-text support */
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -311,22 +311,15 @@ h2 {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 4px;
-  padding: 16px 20px;
+  padding: 24px; /* More breathing room */
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column; /* Always vertical to prevent squishing */
+  gap: 20px;
   margin-bottom: 24px;
   text-align: left;
 }
 
-@media (min-width: 480px) {
-  .secret-box {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
+/* Removed media query that forced row layout */
 
 .secret-box pre {
   overflow-x: auto;
