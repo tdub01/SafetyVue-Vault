@@ -124,6 +124,66 @@ describe('Express API Integration', () => {
       expect(res.status).toBe(200);
       expect(res.body.text).toContain('Usage');
     });
+
+    it('should use 7-day default by default', async () => {
+      process.env.SKIP_SLACK_SIGNATURE_VALIDATION = 'true';
+
+      const res = await request(app)
+        .post('/v1/slack/safety')
+        .type('form')
+        .send({
+          text: 'DefaultSecret',
+          team_id: 'T123',
+          team_domain: 'safetyvue',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.text).toContain('7 days');
+      
+      // Verify in DB that it has a long TTL
+      const secrets = (db as any).secrets;
+      const [id] = Array.from(secrets.keys());
+      const record = secrets.get(id);
+      
+      const expiresAt = DateTime.fromISO(record.expires_at);
+      const now = DateTime.utc();
+      const diffDays = expiresAt.diff(now, 'days').days;
+      
+      expect(diffDays).toBeGreaterThan(6);
+      expect(diffDays).toBeLessThan(8);
+    });
+
+    it('should support custom duration flags (e.g., --10m)', async () => {
+      process.env.SKIP_SLACK_SIGNATURE_VALIDATION = 'true';
+
+      const res = await request(app)
+        .post('/v1/slack/safety')
+        .type('form')
+        .send({
+          text: 'QuickSecret --10m',
+          team_id: 'T123',
+          team_domain: 'safetyvue',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.text).toContain('10 minutes');
+    });
+
+    it('should support --1h flag', async () => {
+      process.env.SKIP_SLACK_SIGNATURE_VALIDATION = 'true';
+
+      const res = await request(app)
+        .post('/v1/slack/safety')
+        .type('form')
+        .send({
+          text: 'HourSecret --1h',
+          team_id: 'T123',
+          team_domain: 'safetyvue',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.text).toContain('1 hour');
+    });
   });
 
   describe('Secrets reveal POST /v1/secrets/:id/reveal', () => {
