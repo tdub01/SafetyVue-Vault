@@ -642,8 +642,8 @@ app.get("/about", (req, res) => {
             <h2 style="margin-top: 32px;">The AvantVue Ecosystem</h2>
             <p>SafetyVue Vault is part of a suite of high-performance tools designed for safety consultants and contractors. Explore our other platforms:</p>
             <div style="display: flex; gap: 16px; margin-top: 16px;">
-              <a href="https://safetyvue.net" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px;">SafetyVue.net</a>
-              <a href="https://dealvue.com" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px;">DealVue.com</a>
+              <a href="https://safetyvue.net" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px; color: #ffffff;">SafetyVue.net</a>
+              <a href="https://dealvue.com" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); font-size: 14px; color: #ffffff;">DealVue.com</a>
             </div>
           </div>
         </div>
@@ -775,6 +775,9 @@ app.get("/legal", (req, res) => {
             <h3>1.3 Data Collection (Leads)</h3>
             <p>During the Slack installation process, we collect the <strong>installer's email address</strong> and workspace identifiers (Team ID). This information is used solely for administrative purposes and internal lead generation. We do not sell this data to third parties.</p>
 
+            <h3>1.4 Consent to Contact</h3>
+            <p>By installing the application, you consent to receive occasional administrative and product-related updates from AvantVue LLC. You may opt-out of these communications at any time.</p>
+
             <h2 style="color: #ffffff; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-top: 40px;">Part 2: Terms of Service</h2>
             
             <h3>2.1 "As-Is" Service (Free Usage)</h3>
@@ -785,6 +788,12 @@ app.get("/legal", (req, res) => {
 
             <h3>2.3 Limitation of Liability</h3>
             <p>In no event shall AvantVue LLC be liable for any loss of data, profit, or business interruption arising from the use or inability to use this service, even if we have been notified of the possibility of such damage.</p>
+
+            <h3>2.4 Acceptable Use</h3>
+            <p>You agree not to use SafetyVue Vault for any illegal purposes, to transmit malicious code, or to engage in any activity that disrupts the integrity of the service.</p>
+
+            <h3>2.5 Right to Modify</h3>
+            <p>We reserve the right to modify these terms or the service itself at any time. Continued use of the service after such changes constitutes acceptance of the new terms.</p>
 
             <h3>Contact</h3>
             <p>Legal inquiries: <strong>legal@avantvue.net</strong></p>
