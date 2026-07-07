@@ -32,7 +32,7 @@ router.post(
       if (!text || !text.trim()) {
         res.json({
           response_type: 'ephemeral',
-          text: '*Usage*: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link.',
+          text: '*Usage*: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link (default: 7 days).\n\n*Options*:\n`--10m`: Expire in 10 minutes\n`--1h`: Expire in 1 hour\n`--24h`: Expire in 24 hours\n`--7d`: Expire in 7 days',
         });
         return;
       }
@@ -46,13 +46,37 @@ router.post(
         return;
       }
 
+      let secretText = text.trim();
+      let durationMinutes = 7 * 24 * 60; // Default: 7 days
+      let durationText = '7 days';
+
+      // Check for duration flags at the end of the command
+      const lowerText = secretText.toLowerCase();
+      if (lowerText.endsWith(' --10m')) {
+        durationMinutes = 10;
+        durationText = '10 minutes';
+        secretText = secretText.substring(0, secretText.length - 6).trim();
+      } else if (lowerText.endsWith(' --1h')) {
+        durationMinutes = 60;
+        durationText = '1 hour';
+        secretText = secretText.substring(0, secretText.length - 5).trim();
+      } else if (lowerText.endsWith(' --24h')) {
+        durationMinutes = 24 * 60;
+        durationText = '24 hours';
+        secretText = secretText.substring(0, secretText.length - 6).trim();
+      } else if (lowerText.endsWith(' --7d')) {
+        durationMinutes = 7 * 24 * 60;
+        durationText = '7 days';
+        secretText = secretText.substring(0, secretText.length - 5).trim();
+      }
+
       // Cryptographic isolation: Strip PII and encrypt the secret text
-      const encrypted = encryptSecret(text.trim(), masterSecret);
+      const encrypted = encryptSecret(secretText, masterSecret);
       
       const secretId = crypto.randomUUID();
       
-      // Enforced TTL: 10 minutes from creation
-      const expiresAt = DateTime.utc().plus({ minutes: 10 }).toISO();
+      // Enforced TTL
+      const expiresAt = DateTime.utc().plus({ minutes: durationMinutes }).toISO();
 
       // Commit tokenized cipher to database
       await db.createSecret({
@@ -82,7 +106,7 @@ router.post(
       // Return temporary token link to the user as an ephemeral message
       res.json({
         response_type: 'ephemeral',
-        text: `*SafetyVue Vault: Secure Link Generated*\n\nThis secret link will self-destruct after **one view** or in **10 minutes**:\n${revealUrl}\n\n_Note: Share this link securely. Once opened, the secret will permanently vanish from our servers._`,
+        text: `*SafetyVue Vault: Secure Link Generated*\n\nThis secret link will self-destruct after **one view** or in **${durationText}**:\n${revealUrl}\n\n_Note: Share this link securely. Once opened, the secret will permanently vanish from our servers._`,
       });
     } catch (error) {
       console.error('Error handling slash command /safety:', error);

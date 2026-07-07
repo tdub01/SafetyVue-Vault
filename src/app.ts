@@ -515,10 +515,113 @@ app.get('/', (req, res) => {
             Install SafetyVue Vault
           </a>
           <div class="copyright">
-            &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
+            &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="/about">About</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
           </div>
         </footer>
       </div>
+    </body>
+    </html>
+  `);
+});
+
+// About page route
+app.get('/about', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>SafetyVue Vault - About</title>
+      <link rel="icon" type="image/x-icon" href="/favicon.ico">
+      <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="/style.css">
+      <style>
+        .about-content h2 {
+          font-size: 16px;
+          font-weight: 700;
+          color: var(--primary-color);
+          margin-top: 32px;
+          margin-bottom: 12px;
+          font-family: var(--font-mono);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        .about-content p {
+          font-size: 14px;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          margin-bottom: 16px;
+        }
+        .about-content ul {
+          margin-bottom: 24px;
+          padding-left: 20px;
+        }
+        .about-content li {
+          font-size: 14px;
+          line-height: 1.6;
+          color: var(--text-secondary);
+          margin-bottom: 12px;
+        }
+        .back-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--primary-color);
+          text-decoration: none;
+          font-family: var(--font-mono);
+          font-size: 12px;
+          margin-bottom: 24px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="glow-bg">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+      </div>
+
+      <main class="container">
+        <header class="logo-container" style="margin-bottom: 30px;">
+          <img src="/Safetyvue_Slack.png" class="logo-icon" alt="SafetyVue Logo" />
+          <h1 class="brand-title">SafetyVue <span class="accent-text">Vault</span></h1>
+        </header>
+
+        <div class="card active" style="max-width: 700px; width: 100%; text-align: left; align-items: stretch; margin-bottom: 40px; padding: 40px;">
+          <a href="/" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Home
+          </a>
+          
+          <h2 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 16px;">About SafetyVue Vault</h2>
+          
+          <div class="about-content">
+            <p>SafetyVue Vault is a lightweight, zero-knowledge utility that enables team members, clients, and developers to share sensitive credentials, API keys, and server passwords safely without leaving a permanent footprint in your communication histories.</p>
+
+            <h2>Our Security Model</h2>
+            <p>We prioritize a strict **Zero-Knowledge Architecture** built on top of robust cryptographic and ephemeral data design patterns:</p>
+            <ul>
+              <li><strong>Payload Encryption (AES-256-GCM):</strong> All sensitive data payloads sent via the <code>/safety</code> command are encrypted using industry-standard symmetric encryption prior to database commit.</li>
+              <li><strong>Atomic Delete-on-Read:</strong> Wiping data from storage is executed inside a single atomic operation <em>before</em> the decrypted plaintext is returned to your browser. Once a link is clicked, the secret ceases to exist.</li>
+              <li><strong>Enforced Ephemeral Retention:</strong> Active, unread secrets are automatically swept from our database after their expiration window (up to 7 days) to minimize exposure.</li>
+            </ul>
+
+            <h2>Core Features</h2>
+            <ul>
+              <li><strong>Slack Native:</strong> Generate secure links directly within Slack using the <code>/safety</code> command.</li>
+              <li><strong>Anti-Crawler Defense:</strong> Native safeguards block link unfurlers and search bots from accidentally "reading" and destroying secrets early.</li>
+              <li><strong>B2B Document Wrapper:</strong> Revealed secrets can be exported directly to <code>.env</code>, <code>.md</code>, or <code>.docx</code> formats via our client-side generator.</li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="app-footer">
+          &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="/about">About</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
+        </footer>
+      </main>
     </body>
     </html>
   `);
@@ -666,7 +769,7 @@ app.get('/legal', (req, res) => {
         </div>
 
         <footer class="app-footer">
-          &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
+          &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="/about">About</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
         </footer>
       </main>
     </body>
