@@ -9,8 +9,8 @@ features:
   slash_commands:
     - command: /safety
       url: https://vault.safetyvue.net/v1/slack/safety
-      description: Encrypts and transmits a secure, self-destructing data link.
-      usage_hint: [your sensitive key or password here]
+      description: Secure, self-destructing link (7-day default). Support flags: --10m, --1h, --24h, --7d.
+      usage_hint: "[secret] [--duration]"
 oauth_config:
   redirect_urls:
     - https://vault.safetyvue.net/v1/slack/oauth/redirect
