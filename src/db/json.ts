@@ -1,7 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { Database, SecretRecord, LeadRecord } from './interface.js';
-import { DateTime } from 'luxon';
+import fs from "node:fs";
+import path from "node:path";
+import { Database, SecretRecord, LeadRecord } from "./interface.js";
+import { DateTime } from "luxon";
 
 interface JsonSchema {
   secrets: Record<string, SecretRecord>;
@@ -12,7 +12,8 @@ export class JsonFileDatabase implements Database {
   private filePath: string;
 
   constructor(filePath?: string) {
-    this.filePath = filePath || path.join(process.cwd(), 'data', 'vault_db.json');
+    this.filePath =
+      filePath || path.join(process.cwd(), "data", "vault_db.json");
   }
 
   private readDb(): JsonSchema {
@@ -20,13 +21,13 @@ export class JsonFileDatabase implements Database {
       if (!fs.existsSync(this.filePath)) {
         return { secrets: {}, leads: {} };
       }
-      const data = fs.readFileSync(this.filePath, 'utf8');
+      const data = fs.readFileSync(this.filePath, "utf8");
       if (!data.trim()) {
         return { secrets: {}, leads: {} };
       }
       return JSON.parse(data);
     } catch (error) {
-      console.error('Error reading JSON database:', error);
+      console.error("Error reading JSON database:", error);
       return { secrets: {}, leads: {} };
     }
   }
@@ -37,9 +38,9 @@ export class JsonFileDatabase implements Database {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(this.filePath, JSON.stringify(db, null, 2), 'utf8');
+      fs.writeFileSync(this.filePath, JSON.stringify(db, null, 2), "utf8");
     } catch (error) {
-      console.error('Error writing JSON database:', error);
+      console.error("Error writing JSON database:", error);
     }
   }
 
@@ -71,7 +72,7 @@ export class JsonFileDatabase implements Database {
     let deletedCount = 0;
 
     for (const [id, record] of Object.entries(db.secrets)) {
-      const expiresAt = DateTime.fromISO(record.expires_at, { zone: 'utc' });
+      const expiresAt = DateTime.fromISO(record.expires_at, { zone: "utc" });
       if (expiresAt <= now) {
         delete db.secrets[id];
         deletedCount++;

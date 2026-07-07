@@ -1,7 +1,7 @@
-import express, { Express } from 'express';
-import path from 'node:path';
-import slackRouter from './routes/slack.js';
-import secretsRouter from './routes/secrets.js';
+import express, { Express } from "express";
+import path from "node:path";
+import slackRouter from "./routes/slack.js";
+import secretsRouter from "./routes/secrets.js";
 
 const app: Express = express();
 
@@ -16,20 +16,20 @@ app.use(express.json({ verify: rawBodySaver }));
 app.use(express.urlencoded({ extended: true, verify: rawBodySaver }));
 
 // Serve static assets from src/public
-const publicPath = path.join(process.cwd(), 'src', 'public');
+const publicPath = path.join(process.cwd(), "src", "public");
 app.use(express.static(publicPath, { index: false }));
 
 // API Routes
-app.use('/v1/slack', slackRouter);
-app.use('/v1/secrets', secretsRouter);
+app.use("/v1/slack", slackRouter);
+app.use("/v1/secrets", secretsRouter);
 
 // Secret reveal web UI route
-app.get('/secrets/:id', (req, res) => {
-  res.sendFile(path.join(publicPath, 'index.html'));
+app.get("/secrets/:id", (req, res) => {
+  res.sendFile(path.join(publicPath, "index.html"));
 });
 
 // Root route
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.send(`
     <!DOCTYPE html>
     <html lang="en">
@@ -532,7 +532,7 @@ app.get('/', (req, res) => {
           const s = timeLeft % 60;
 
           const pad = (n) => n.toString().padStart(2, '0');
-          timerEl.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+          timerEl.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
           
           if (timeLeft > 0) timeLeft--;
         }
@@ -546,7 +546,7 @@ app.get('/', (req, res) => {
 });
 
 // About page route
-app.get('/about', (req, res) => {
+app.get("/about", (req, res) => {
   res.send(`
     <!DOCTYPE html>
     <html lang="en">
@@ -658,7 +658,7 @@ app.get('/about', (req, res) => {
 });
 
 // Legal terms & privacy route
-app.get('/legal', (req, res) => {
+app.get("/legal", (req, res) => {
   res.send(`
     <!DOCTYPE html>
     <html lang="en">
@@ -802,7 +802,7 @@ app.get('/legal', (req, res) => {
 
 // 404 Handler
 app.use((req, res) => {
-  res.status(404).json({ error: 'Endpoint not found.' });
+  res.status(404).json({ error: "Endpoint not found." });
 });
 
 export default app;

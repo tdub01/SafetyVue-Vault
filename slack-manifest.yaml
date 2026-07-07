@@ -9,7 +9,7 @@ features:
   slash_commands:
     - command: /safety
       url: https://vault.safetyvue.net/v1/slack/safety
-      description: Secure, self-destructing link (7-day default). Support flags: --10m, --1h, --24h, --7d.
+      description: "Secure, self-destructing link (7-day default). Support flags: --10m, --1h, --24h, --7d."
       usage_hint: "[secret] [--duration]"
 oauth_config:
   redirect_urls:
