@@ -1,5 +1,5 @@
-import pg from 'pg';
-import { Database, SecretRecord, LeadRecord } from './interface.js';
+import pg from "pg";
+import { Database, SecretRecord, LeadRecord } from "./interface.js";
 
 const { Pool } = pg;
 
@@ -39,12 +39,12 @@ export class PostgresDatabase implements Database {
 
     const client = await this.pool.connect();
     try {
-      await client.query('BEGIN');
+      await client.query("BEGIN");
       await client.query(createSecretsTable);
       await client.query(createLeadsTable);
-      await client.query('COMMIT');
+      await client.query("COMMIT");
     } catch (error) {
-      await client.query('ROLLBACK');
+      await client.query("ROLLBACK");
       throw error;
     } finally {
       client.release();
@@ -70,7 +70,7 @@ export class PostgresDatabase implements Database {
     // The Immutable Security Rule: Delete-On-Read (Atomic Transaction)
     const query = `DELETE FROM secrets WHERE id = $1 RETURNING *;`;
     const res = await this.pool.query(query, [id]);
-    
+
     if (res.rows.length === 0) {
       return null;
     }
@@ -81,7 +81,10 @@ export class PostgresDatabase implements Database {
       encrypted_payload: row.encrypted_payload,
       iv: row.iv,
       auth_tag: row.auth_tag,
-      expires_at: row.expires_at instanceof Date ? row.expires_at.toISOString() : row.expires_at,
+      expires_at:
+        row.expires_at instanceof Date
+          ? row.expires_at.toISOString()
+          : row.expires_at,
     };
   }
 
@@ -128,7 +131,10 @@ export class PostgresDatabase implements Database {
       team_domain: row.team_domain,
       installer_id: row.installer_id,
       installer_email: row.installer_email,
-      created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+      created_at:
+        row.created_at instanceof Date
+          ? row.created_at.toISOString()
+          : row.created_at,
       usage_count: row.usage_count,
     };
   }
@@ -136,12 +142,15 @@ export class PostgresDatabase implements Database {
   async getAllLeads(): Promise<LeadRecord[]> {
     const query = `SELECT * FROM leads ORDER BY created_at DESC`;
     const res = await this.pool.query(query);
-    return res.rows.map(row => ({
+    return res.rows.map((row) => ({
       team_id: row.team_id,
       team_domain: row.team_domain,
       installer_id: row.installer_id,
       installer_email: row.installer_email,
-      created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+      created_at:
+        row.created_at instanceof Date
+          ? row.created_at.toISOString()
+          : row.created_at,
       usage_count: row.usage_count,
     }));
   }

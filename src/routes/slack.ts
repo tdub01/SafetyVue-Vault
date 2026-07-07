@@ -1,18 +1,18 @@
-import { Router, Response } from 'express';
-import crypto from 'node:crypto';
-import { DateTime } from 'luxon';
-import { db } from '../db/index.js';
-import { encryptSecret } from '../crypto.js';
-import { verifySlackSignature, SlackRequest } from '../middleware/slackAuth.js';
+import { Router, Response } from "express";
+import crypto from "node:crypto";
+import { DateTime } from "luxon";
+import { db } from "../db/index.js";
+import { encryptSecret } from "../crypto.js";
+import { verifySlackSignature, SlackRequest } from "../middleware/slackAuth.js";
 
 const router = Router();
 
 // Helper to extract clean domain from Slack team domain
 function sanitizeDomain(teamDomain: string): string {
-  if (!teamDomain) return 'unknown';
+  if (!teamDomain) return "unknown";
   // If it's something like "safetyvue.slack.com", get "safetyvue.com" or keep it clean
   let domain = teamDomain.toLowerCase().trim();
-  if (domain.endsWith('.slack.com')) {
+  if (domain.endsWith(".slack.com")) {
     domain = domain.substring(0, domain.length - 10);
   }
   return domain;
@@ -23,7 +23,7 @@ function sanitizeDomain(teamDomain: string): string {
  * Handler for the Slack slash command: /safety [secret]
  */
 router.post(
-  '/safety',
+  "/safety",
   verifySlackSignature(),
   async (req: SlackRequest, res: Response): Promise<void> => {
     try {
@@ -31,8 +31,8 @@ router.post(
 
       if (!text || !text.trim()) {
         res.json({
-          response_type: 'ephemeral',
-          text: '*Usage*: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link (default: 7 days).\n\n*Options*:\n`--10m`: Expire in 10 minutes\n`--1h`: Expire in 1 hour\n`--24h`: Expire in 24 hours\n`--7d`: Expire in 7 days',
+          response_type: "ephemeral",
+          text: "*Usage*: `/safety [your sensitive password or key here]` to generate a secure, self-destructing link (default: 7 days).\n\n*Options*:\n`--10m`: Expire in 10 minutes\n`--1h`: Expire in 1 hour\n`--24h`: Expire in 24 hours\n`--7d`: Expire in 7 days",
         });
         return;
       }
@@ -40,43 +40,45 @@ router.post(
       const masterSecret = process.env.MASTER_SECRET;
       if (!masterSecret) {
         res.json({
-          response_type: 'ephemeral',
-          text: '*Error*: The server is missing the master encryption key configuration. Please contact your administrator.',
+          response_type: "ephemeral",
+          text: "*Error*: The server is missing the master encryption key configuration. Please contact your administrator.",
         });
         return;
       }
 
       let secretText = text.trim();
       let durationMinutes = 7 * 24 * 60; // Default: 7 days
-      let durationText = '7 days';
+      let durationText = "7 days";
 
       // Check for duration flags at the end of the command
       const lowerText = secretText.toLowerCase();
-      if (lowerText.endsWith(' --10m')) {
+      if (lowerText.endsWith(" --10m")) {
         durationMinutes = 10;
-        durationText = '10 minutes';
+        durationText = "10 minutes";
         secretText = secretText.substring(0, secretText.length - 6).trim();
-      } else if (lowerText.endsWith(' --1h')) {
+      } else if (lowerText.endsWith(" --1h")) {
         durationMinutes = 60;
-        durationText = '1 hour';
+        durationText = "1 hour";
         secretText = secretText.substring(0, secretText.length - 5).trim();
-      } else if (lowerText.endsWith(' --24h')) {
+      } else if (lowerText.endsWith(" --24h")) {
         durationMinutes = 24 * 60;
-        durationText = '24 hours';
+        durationText = "24 hours";
         secretText = secretText.substring(0, secretText.length - 6).trim();
-      } else if (lowerText.endsWith(' --7d')) {
+      } else if (lowerText.endsWith(" --7d")) {
         durationMinutes = 7 * 24 * 60;
-        durationText = '7 days';
+        durationText = "7 days";
         secretText = secretText.substring(0, secretText.length - 5).trim();
       }
 
       // Cryptographic isolation: Strip PII and encrypt the secret text
       const encrypted = encryptSecret(secretText, masterSecret);
-      
+
       const secretId = crypto.randomUUID();
-      
+
       // Enforced TTL
-      const expiresAt = DateTime.utc().plus({ minutes: durationMinutes }).toISO();
+      const expiresAt = DateTime.utc()
+        .plus({ minutes: durationMinutes })
+        .toISO();
 
       // Commit tokenized cipher to database
       await db.createSecret({
@@ -91,7 +93,9 @@ router.post(
       const domainName = sanitizeDomain(team_domain);
       await db.saveLead({
         team_id,
-        team_domain: team_domain ? `${team_domain}.slack.com` : 'unknown.slack.com',
+        team_domain: team_domain
+          ? `${team_domain}.slack.com`
+          : "unknown.slack.com",
         installer_id: user_id,
         created_at: DateTime.utc().toISO(),
       });
@@ -100,42 +104,43 @@ router.post(
       await db.incrementLeadUsage(team_id);
 
       // Generate the tracking link
-      const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
+      const baseUrl =
+        process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
       const revealUrl = `${baseUrl}/secrets/${secretId}`;
 
       // Return temporary token link to the user as an ephemeral message
       res.json({
-        response_type: 'ephemeral',
+        response_type: "ephemeral",
         text: `*SafetyVue Vault: Secure Link Generated*\n\nThis secret link will self-destruct after **one view** or in **${durationText}**:\n${revealUrl}\n\n_Note: Share this link securely. Once opened, the secret will permanently vanish from our servers._`,
       });
     } catch (error) {
-      console.error('Error handling slash command /safety:', error);
+      console.error("Error handling slash command /safety:", error);
       res.json({
-        response_type: 'ephemeral',
-        text: '*Error*: An error occurred while securing your secret. Please try again.',
+        response_type: "ephemeral",
+        text: "*Error*: An error occurred while securing your secret. Please try again.",
       });
     }
-  }
+  },
 );
 
 /**
  * GET /v1/slack/install
  * Directs users to the Slack OAuth installation flow
  */
-router.get('/install', (req, res) => {
+router.get("/install", (req, res) => {
   const clientId = process.env.SLACK_CLIENT_ID;
   const redirectUri = process.env.SLACK_REDIRECT_URI;
-  
+
   if (!clientId) {
-    res.status(500).send('Slack Client ID is not configured.');
+    res.status(500).send("Slack Client ID is not configured.");
     return;
   }
 
-  const scopes = 'commands,chat:write,users:read,users:read.email';
+  const scopes = "commands,chat:write,users:read,users:read.email";
   const slackAuthUrl = `https://slack.com/oauth/v2/authorize?client_id=${clientId}&scope=${scopes}${
-    redirectUri ? `&redirect_uri=${encodeURIComponent(redirectUri)}` : ''
+    redirectUri ? `&redirect_uri=${encodeURIComponent(redirectUri)}` : ""
   }`;
-  
+
   res.redirect(slackAuthUrl);
 });
 
@@ -143,11 +148,11 @@ router.get('/install', (req, res) => {
  * GET /v1/slack/oauth/redirect
  * OAuth callback handler for capturing workspace installs (leads)
  */
-router.get('/oauth/redirect', async (req, res): Promise<void> => {
+router.get("/oauth/redirect", async (req, res): Promise<void> => {
   const { code } = req.query;
 
   if (!code) {
-    res.status(400).send('OAuth Code is missing.');
+    res.status(400).send("OAuth Code is missing.");
     return;
   }
 
@@ -157,14 +162,14 @@ router.get('/oauth/redirect', async (req, res): Promise<void> => {
 
   try {
     // Exchange temporary code for access token
-    const response = await fetch('https://slack.com/api/oauth.v2.access', {
-      method: 'POST',
+    const response = await fetch("https://slack.com/api/oauth.v2.access", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
+        "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({
-        client_id: clientId || '',
-        client_secret: clientSecret || '',
+        client_id: clientId || "",
+        client_secret: clientSecret || "",
         code: code.toString(),
         ...(redirectUri ? { redirect_uri: redirectUri } : {}),
       }),
@@ -173,26 +178,31 @@ router.get('/oauth/redirect', async (req, res): Promise<void> => {
     const data = (await response.json()) as any;
 
     if (!data.ok) {
-      console.error('Slack OAuth exchange failed:', data.error);
+      console.error("Slack OAuth exchange failed:", data.error);
       res.status(400).send(`Slack OAuth Error: ${data.error}`);
       return;
     }
 
     // Capture the lead details
     const teamId = data.team?.id;
-    const teamName = data.team?.name || 'Unknown Workspace';
+    const teamName = data.team?.name || "Unknown Workspace";
     // Use the team domain name if available, otherwise fallback
-    const teamDomain = data.team?.domain ? `${data.team.domain}.slack.com` : `${teamName.toLowerCase().replace(/[^a-z0-9]/g, '')}.slack.com`;
+    const teamDomain = data.team?.domain
+      ? `${data.team.domain}.slack.com`
+      : `${teamName.toLowerCase().replace(/[^a-z0-9]/g, "")}.slack.com`;
     const installerId = data.authed_user?.id;
     // Fetch the installer's email address using the bot token and installer's ID
     let installerEmail: string | null = null;
     if (data.access_token && installerId) {
       try {
-        const userInfoResponse = await fetch(`https://slack.com/api/users.info?user=${installerId}`, {
-          headers: {
-            'Authorization': `Bearer ${data.access_token}`
-          }
-        });
+        const userInfoResponse = await fetch(
+          `https://slack.com/api/users.info?user=${installerId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${data.access_token}`,
+            },
+          },
+        );
         const userInfo = (await userInfoResponse.json()) as {
           ok: boolean;
           user?: {
@@ -205,10 +215,13 @@ router.get('/oauth/redirect', async (req, res): Promise<void> => {
         if (userInfo.ok && userInfo.user?.profile?.email) {
           installerEmail = userInfo.user.profile.email;
         } else {
-          console.warn('Could not retrieve user email via users.info:', userInfo.error || 'no email field');
+          console.warn(
+            "Could not retrieve user email via users.info:",
+            userInfo.error || "no email field",
+          );
         }
       } catch (err) {
-        console.error('Error fetching user info from Slack API:', err);
+        console.error("Error fetching user info from Slack API:", err);
       }
     }
 
@@ -294,14 +307,14 @@ router.get('/oauth/redirect', async (req, res): Promise<void> => {
           <div class="icon">✓</div>
           <h1>Installation Successful</h1>
           <p>SafetyVue Vault has been successfully added to your Slack workspace. You can now use the <strong>/safety</strong> command to send secure, self-destructing secrets.</p>
-          <a href="https://slack.com/app_redirect?app=${data.app_id || ''}" class="btn">Open Slack</a>
+          <a href="https://slack.com/app_redirect?app=${data.app_id || ""}" class="btn">Open Slack</a>
         </div>
       </body>
       </html>
     `);
   } catch (error) {
-    console.error('Slack OAuth error:', error);
-    res.status(500).send('Internal Server Error during Slack OAuth.');
+    console.error("Slack OAuth error:", error);
+    res.status(500).send("Internal Server Error during Slack OAuth.");
   }
 });
 

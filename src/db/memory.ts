@@ -1,5 +1,5 @@
-import { Database, SecretRecord, LeadRecord } from './interface.js';
-import { DateTime } from 'luxon';
+import { Database, SecretRecord, LeadRecord } from "./interface.js";
+import { DateTime } from "luxon";
 
 export class MemoryDatabase implements Database {
   private secrets: Map<string, SecretRecord> = new Map();
@@ -23,7 +23,7 @@ export class MemoryDatabase implements Database {
     let deletedCount = 0;
 
     for (const [id, record] of this.secrets.entries()) {
-      const expiresAt = DateTime.fromISO(record.expires_at, { zone: 'utc' });
+      const expiresAt = DateTime.fromISO(record.expires_at, { zone: "utc" });
       if (expiresAt <= now) {
         this.secrets.delete(id);
         deletedCount++;

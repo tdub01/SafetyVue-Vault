@@ -1,113 +1,179 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SafetyVue Vault - Secure Secret</title>
-  <meta name="slack-app-id" content="A0BCNQRFQ1G">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-  <!-- Ambient background glow elements -->
-  <div class="glow-bg">
-    <div class="glow-sphere sphere-1"></div>
-    <div class="glow-sphere sphere-2"></div>
-  </div>
-
-  <main class="container">
-    <header class="logo-container">
-      <img src="/Safetyvue_Slack.png" class="logo-icon" alt="SafetyVue Logo" />
-      <h1 class="brand-title">SafetyVue <span class="accent-text">Vault</span></h1>
-    </header>
-
-    <!-- State 1: Ready to Reveal -->
-    <div id="reveal-card" class="card active">
-      <div class="card-badge">Single Use Only</div>
-      <h2>Secure Data Link Received</h2>
-      <p class="description">
-        This secret is encrypted and stored in an ephemeral cache. Clicking below will permanently destroy the record and reveal the secret.
-      </p>
-      <button id="btn-reveal" class="btn btn-primary">
-        <span class="btn-text">Reveal Secret</span>
-        <span class="loader hidden"></span>
-      </button>
-      <footer class="card-footer">
-        <span class="footer-icon" style="display:inline-flex; align-items:center; color: var(--primary-color);">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px; height:12px;">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </span>
-        AES-256-GCM encrypted. Active delete-on-read is enforced.
-      </footer>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafetyVue Vault - Secure Secret</title>
+    <meta name="slack-app-id" content="A0BCNQRFQ1G" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <!-- Ambient background glow elements -->
+    <div class="glow-bg">
+      <div class="glow-sphere sphere-1"></div>
+      <div class="glow-sphere sphere-2"></div>
     </div>
 
-    <!-- State 2: Decrypted Content -->
-    <div id="secret-card" class="card">
-      <div class="card-badge success-badge">Destroyed from DB</div>
-      <h2>Secret Revealed</h2>
-      <p class="description">
-        This secret has been permanently deleted from the database. It cannot be recovered or viewed again. Copy it now!
-      </p>
-      
-      <div class="secret-box">
-        <pre><code id="secret-value">Loading...</code></pre>
-        <div class="secret-actions">
-          <button id="btn-copy" class="btn btn-secondary" aria-label="Copy to clipboard">
-            Copy
-          </button>
-          
-          <div class="dropdown" id="download-dropdown">
-            <button id="btn-download" class="btn btn-secondary dropdown-toggle" aria-label="Download as file" aria-haspopup="true" aria-expanded="false">
-              Download
+    <main class="container">
+      <header class="logo-container">
+        <img
+          src="/Safetyvue_Slack.png"
+          class="logo-icon"
+          alt="SafetyVue Logo"
+        />
+        <h1 class="brand-title">
+          SafetyVue <span class="accent-text">Vault</span>
+        </h1>
+      </header>
+
+      <!-- State 1: Ready to Reveal -->
+      <div id="reveal-card" class="card active">
+        <div class="card-badge">Single Use Only</div>
+        <h2>Secure Data Link Received</h2>
+        <p class="description">
+          This secret is encrypted and stored in an ephemeral cache. Clicking
+          below will permanently destroy the record and reveal the secret.
+        </p>
+        <button id="btn-reveal" class="btn btn-primary">
+          <span class="btn-text">Reveal Secret</span>
+          <span class="loader hidden"></span>
+        </button>
+        <footer class="card-footer">
+          <span
+            class="footer-icon"
+            style="
+              display: inline-flex;
+              align-items: center;
+              color: var(--primary-color);
+            "
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="width: 12px; height: 12px"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </span>
+          AES-256-GCM encrypted. Active delete-on-read is enforced.
+        </footer>
+      </div>
+
+      <!-- State 2: Decrypted Content -->
+      <div id="secret-card" class="card">
+        <div class="card-badge success-badge">Destroyed from DB</div>
+        <h2>Secret Revealed</h2>
+        <p class="description">
+          This secret has been permanently deleted from the database. It cannot
+          be recovered or viewed again. Copy it now!
+        </p>
+
+        <div class="secret-box">
+          <pre><code id="secret-value">Loading...</code></pre>
+          <div class="secret-actions">
+            <button
+              id="btn-copy"
+              class="btn btn-secondary"
+              aria-label="Copy to clipboard"
+            >
+              Copy
             </button>
-            <div class="dropdown-menu" role="menu">
-              <button data-ext="env" class="dropdown-item" role="menuitem">.env <span class="ext-desc">Config</span></button>
-              <button data-ext="md" class="dropdown-item" role="menuitem">.md <span class="ext-desc">Markdown</span></button>
-              <button data-ext="docx" class="dropdown-item" role="menuitem">.docx <span class="ext-desc">Word</span></button>
-              <button data-ext="txt" class="dropdown-item" role="menuitem">.txt <span class="ext-desc">Text</span></button>
+
+            <div class="dropdown" id="download-dropdown">
+              <button
+                id="btn-download"
+                class="btn btn-secondary dropdown-toggle"
+                aria-label="Download as file"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                Download
+              </button>
+              <div class="dropdown-menu" role="menu">
+                <button data-ext="env" class="dropdown-item" role="menuitem">
+                  .env <span class="ext-desc">Config</span>
+                </button>
+                <button data-ext="md" class="dropdown-item" role="menuitem">
+                  .md <span class="ext-desc">Markdown</span>
+                </button>
+                <button data-ext="docx" class="dropdown-item" role="menuitem">
+                  .docx <span class="ext-desc">Word</span>
+                </button>
+                <button data-ext="txt" class="dropdown-item" role="menuitem">
+                  .txt <span class="ext-desc">Text</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+
+        <div class="warning-banner">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style="width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+            />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span
+            >DO NOT REFRESH OR CLOSE THIS TAB until you copy your secret. It is
+            gone forever from the server.</span
+          >
+        </div>
       </div>
 
-      <div class="warning-banner">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px; flex-shrink:0; margin-top:1px;">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        <span>DO NOT REFRESH OR CLOSE THIS TAB until you copy your secret. It is gone forever from the server.</span>
+      <!-- State 3: Error / Not Found / Expired -->
+      <div id="error-card" class="card">
+        <div class="card-badge error-badge">Invalid Link</div>
+        <h2 id="error-title">Secret Unavailable</h2>
+        <p id="error-desc" class="description">
+          This link is invalid, expired, or has already been opened and deleted.
+        </p>
+        <div class="divider"></div>
+        <p class="promo-text">
+          Want to send your own secure, self-destructing secrets? Add SafetyVue
+          Vault to Slack for free!
+        </p>
+        <a href="/v1/slack/install" class="btn btn-accent">Add to Slack</a>
       </div>
+
+      <footer class="app-footer">
+        &copy; 2026
+        <a href="https://avantvue.net" target="_blank" rel="noopener"
+          >AvantVue LLC</a
+        >
+        &bull; <a href="/about">About</a> &bull;
+        <a href="https://safetyvue.net" target="_blank" rel="noopener"
+          >Secured by SafetyVue</a
+        >
+        &bull; <a href="/legal">Terms & Privacy</a>
+      </footer>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="alert" aria-live="polite">
+      Copied to clipboard!
     </div>
 
-    <!-- State 3: Error / Not Found / Expired -->
-    <div id="error-card" class="card">
-      <div class="card-badge error-badge">Invalid Link</div>
-      <h2 id="error-title">Secret Unavailable</h2>
-      <p id="error-desc" class="description">
-        This link is invalid, expired, or has already been opened and deleted.
-      </p>
-      <div class="divider"></div>
-      <p class="promo-text">
-        Want to send your own secure, self-destructing secrets? Add SafetyVue Vault to Slack for free!
-      </p>
-      <a href="/v1/slack/install" class="btn btn-accent">Add to Slack</a>
-    </div>
-
-    <footer class="app-footer">
-      &copy; 2026 <a href="https://avantvue.net" target="_blank" rel="noopener">AvantVue LLC</a> &bull; <a href="/about">About</a> &bull; <a href="https://safetyvue.net" target="_blank" rel="noopener">Secured by SafetyVue</a> &bull; <a href="/legal">Terms & Privacy</a>
-    </footer>
-  </main>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="toast hidden" role="alert" aria-live="polite">
-    Copied to clipboard!
-  </div>
-
-  <script src="/app.js"></script>
-</body>
+    <script src="/app.js"></script>
+  </body>
 </html>
